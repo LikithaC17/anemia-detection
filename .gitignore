@@ -54,3 +54,8 @@ uploads/*
 !uploads/.gitkeep
 static/generated/*
 !static/generated/.gitkeep
+
+# Local Runtime Prediction History Database
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3

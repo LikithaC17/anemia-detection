@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Details ({{ record.prediction_id }}) - AI-Based Anemia Detection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Prediction Record Details</h2>
+    <p>Immutable snapshot saved on <strong>{{ record.created_at }}</strong> &bull; ID: <code>{{ record.prediction_id }}</code></p>
+  </div>
+  <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+    <a href="{{ url_for('prediction_history') }}" class="btn btn-secondary btn-sm">← Back to Prediction History</a>
+    <button type="button" id="btn-delete-detail-record" class="btn btn-danger-outline btn-sm" aria-label="Delete this prediction record">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        <path d="M10 11v6"></path>
+        <path d="M14 11v6"></path>
+      </svg>
+      <span>Delete Record</span>
+    </button>
+  </div>
+</div>
+
+{% set res = record.prediction_payload %}
+{% set eval_snap = record.evaluation_snapshot %}
+{% set xai_snap = record.explainability_snapshot %}
+
+<!-- Section 1: Prediction Details -->
+<section class="card" aria-labelledby="sec-prediction-details">
+  <div class="card-header">
+    <div>
+      <h3 id="sec-prediction-details" class="card-title">Section 1: Prediction Details</h3>
+      <div class="card-subtitle">Single-image inference output captured at analysis time</div>
+    </div>
+    <span class="badge {% if record.predicted_class == 'ANEMIC' %}badge-anemia{% else %}badge-non-anemia{% endif %}">
+      {{ record.predicted_class }}
+    </span>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      {% if record.image_exists %}
+        <div class="zoomable-wrap" data-zoom-title="Analyzed Image ({{ record.modality_display }} — {{ record.created_at }})" style="max-width:340px; margin:0 auto;">
+          <img src="{{ url_for('static', filename=record.image_storage_path) }}" alt="Original Analyzed Image" style="max-height:280px; object-fit:contain;">
+          <span class="zoom-hint">Click to zoom</span>
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding:2rem 1rem;">
+          <p style="font-weight:600; color:var(--text-secondary);">Original Image File Unavailable</p>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">
+            The stored image artifact could not be found on disk, but saved metadata and metrics remain intact.
+          </p>
+        </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="prediction-banner {% if record.predicted_class == 'ANEMIC' %}anemic{% else %}non-anemic{% endif %}" style="margin-bottom:1rem;">
+        <div class="prediction-title">{{ record.predicted_class }}</div>
+        {% if record.confidence is not none %}
+          <div class="meter-wrapper">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem; flex-wrap:wrap; gap:0.35rem;">
+              <span>
+                {% if res.probability_mismatch %}Platt Probability Score{% elif res.leaf_id is not none %}Leaf #{{ res.leaf_id }} Ratio{% else %}Confidence Score{% endif %}:
+                <strong>{{ record.confidence }}%</strong>
+              </span>
+              <span>
+                P(Anemia): <strong>{{ res.prob_anemia }}</strong>
+                {% if res.decision_score is not none %}&bull; Margin: <strong>{{ res.decision_score }}</strong>{% endif %}
+              </span>
+            </div>
+            <div class="meter-bar">
+              <div class="meter-fill {% if record.predicted_class == 'ANEMIC' %}anemic{% else %}non-anemic{% endif %}" style="width:{{ record.confidence }}%;"></div>
+            </div>
+          </div>
+        {% endif %}
+        {% if res.confidence_note %}
+          <p style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.5rem; line-height:1.45;">
+            {{ res.confidence_note }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <tbody>
+            <tr><td><strong>Prediction ID</strong></td><td><code>{{ record.prediction_id }}</code></td></tr>
+            <tr><td><strong>Date &amp; Time</strong></td><td>{{ record.created_at }}</td></tr>
+            <tr><td><strong>Image Filename</strong></td><td>{{ record.image_filename }}</td></tr>
+            <tr><td><strong>Anatomical Modality</strong></td><td>{{ record.modality_display }}</td></tr>
+            <tr><td><strong>Input Method</strong></td><td>{{ record.input_method }}</td></tr>
+            <tr><td><strong>Selected Model</strong></td><td>{{ record.model_name }} ({{ record.model_type }})</td></tr>
+            <tr><td><strong>Checkpoint Identifier</strong></td><td><code>{{ record.checkpoint_identifier }}</code></td></tr>
+            <tr><td><strong>Prediction Status</strong></td><td>{{ record.prediction_status }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Model Evaluation Snapshot -->
+<section class="card" aria-labelledby="sec-model-evaluation">
+  <div class="card-header">
+    <div>
+      <h3 id="sec-model-evaluation" class="card-title">Section 2: Model Evaluation Snapshot</h3>
+      <div class="card-subtitle">Saved cohort metrics from {{ eval_snap.evaluation_dataset }} — distinct from single-image inference</div>
+    </div>
+    <span class="badge badge-secondary">{{ eval_snap.evaluation_dataset }}</span>
+  </div>
+
+  {% set m = eval_snap.metrics %}
+  {% if m %}
+    <div class="grid-2" style="margin-bottom:1rem;">
+      <div class="table-responsive">
+        <table class="data-table">
+          <tbody>
+            <tr><td><strong>Model Name</strong></td><td>{{ eval_snap.model_name }}</td></tr>
+            <tr><td><strong>Model Modality</strong></td><td>{{ eval_snap.modality }}</td></tr>
+            <tr><td><strong>Evaluation Split</strong></td><td>{{ eval_snap.evaluation_dataset }} ({{ m.total_test_samples }} images; {{ m.anemia_test_samples }} Anemic)</td></tr>
+            {% if m.accuracy is not none %}<tr><td><strong>Accuracy</strong></td><td>{{ m.accuracy }}%</td></tr>{% endif %}
+            {% if m.balanced_accuracy is not none %}<tr><td><strong>Balanced Accuracy</strong></td><td><strong>{{ m.balanced_accuracy }}%</strong></td></tr>{% endif %}
+            {% if m.precision is not none %}<tr><td><strong>Precision</strong></td><td>{{ m.precision }}%</td></tr>{% endif %}
+            {% if m.recall is not none %}<tr><td><strong>Recall / Sensitivity</strong></td><td>{{ m.recall }}%</td></tr>{% endif %}
+            {% if m.specificity is not none %}<tr><td><strong>Specificity</strong></td><td>{{ m.specificity }}%</td></tr>{% endif %}
+            {% if m.f1_score is not none %}<tr><td><strong>F1-Score</strong></td><td>{{ m.f1_score }}</td></tr>{% endif %}
+            {% if m.roc_auc is not none %}<tr><td><strong>ROC-AUC</strong></td><td>{{ m.roc_auc }}</td></tr>{% endif %}
+            <tr><td><strong>Report Reference</strong></td><td><code>{{ eval_snap.report_reference }}</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:grid; gap:0.85rem;">
+        {% if eval_snap.cm_rel_path %}
+          <div class="zoomable-wrap" data-zoom-title="Confusion Matrix — {{ eval_snap.model_name }} ({{ eval_snap.modality }})" style="max-width:360px; margin:0 auto;">
+            <img src="{{ url_for('static', filename=eval_snap.cm_rel_path) }}" alt="Model Confusion Matrix">
+            <span class="zoom-hint">Zoom Confusion Matrix</span>
+          </div>
+        {% endif %}
+        {% if eval_snap.roc_rel_path %}
+          <div class="zoomable-wrap" data-zoom-title="ROC Curve — {{ eval_snap.modality }}" style="max-width:360px; margin:0 auto;">
+            <img src="{{ url_for('static', filename=eval_snap.roc_rel_path) }}" alt="Modality ROC Curve">
+            <span class="zoom-hint">Zoom ROC Curve</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p>No saved model evaluation snapshot was recorded for this configuration.</p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Section 3: Explainable AI -->
+<section class="card" aria-labelledby="sec-explainable-ai">
+  <div class="card-header">
+    <div>
+      <h3 id="sec-explainable-ai" class="card-title">Section 3: Explainable AI</h3>
+      <div class="card-subtitle">Method: {{ xai_snap.method }} &bull; Status: <strong>{{ record.explanation_status }}</strong></div>
+    </div>
+    <span class="badge {% if record.explanation_status == 'GENERATED' %}badge-primary{% else %}badge-neutral{% endif %}">
+      {{ record.explanation_status }}
+    </span>
+  </div>
+
+  {% if record.explanation_status == 'GENERATED' and xai_snap.dl_xai %}
+    {% set dl = xai_snap.dl_xai %}
+    <div class="grid-2" style="gap:1rem;">
+      {% for key, label in [('gradcam_overlay', 'Grad-CAM Overlay'), ('layercam_overlay', 'LayerCAM Overlay'), ('guided_backprop', 'Guided Backpropagation'), ('guided_gradcam', 'Guided Grad-CAM')] %}
+        <div>
+          {% if record.dl_xai_exists.get(key) %}
+            <div class="zoomable-wrap" data-zoom-title="{{ label }} ({{ record.model_name }})">
+              <img src="{{ url_for('static', filename=dl[key]) }}" alt="{{ label }}">
+              <span class="zoom-hint">Zoom</span>
+            </div>
+          {% else %}
+            <div class="empty-state" style="padding:1.5rem 1rem;">
+              <p style="font-size:0.82rem; color:var(--text-muted);">{{ label }} artifact file is missing from storage.</p>
+            </div>
+          {% endif %}
+          <div style="text-align:center; font-size:0.8rem; font-weight:600; margin-top:0.35rem;">{{ label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% elif record.explanation_status == 'GENERATED' and xai_snap.ml_xai %}
+    {% set ml = xai_snap.ml_xai %}
+    <div class="grid-2">
+      <div>
+        {% if record.ml_waterfall_exists %}
+          <div class="zoomable-wrap" data-zoom-title="SHAP Waterfall ({{ record.model_name }})">
+            <img src="{{ url_for('static', filename=ml.waterfall_plot) }}" alt="SHAP Waterfall Plot">
+            <span class="zoom-hint">Zoom</span>
+          </div>
+        {% else %}
+          <div class="empty-state" style="padding:1.5rem 1rem;">
+            <p style="font-size:0.84rem; color:var(--text-muted);">SHAP waterfall image file is missing from storage, though saved feature attributions remain below.</p>
+          </div>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Direction</th>
+              <th>SHAP Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in ml.top_positive or [] %}
+              <tr>
+                <td><code>{{ f.name }}</code></td>
+                <td><span style="color:var(--danger); font-weight:600;">+ Toward ANEMIC</span></td>
+                <td><strong>+{{ f.shap }}</strong></td>
+              </tr>
+            {% endfor %}
+            {% for f in ml.top_negative or [] %}
+              <tr>
+                <td><code>{{ f.name }}</code></td>
+                <td><span style="color:var(--success); font-weight:600;">− Toward NON-ANEMIC</span></td>
+                <td><strong>{{ f.shap }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p style="font-weight:700; color:var(--text-primary); margin-bottom:0.35rem;">
+        Explanation {{ record.explanation_status|title }}
+      </p>
+      <p style="font-size:0.85rem; max-width:520px; margin:0 auto;">
+        {{ xai_snap.reason or 'No Explainable AI output was generated for this prediction configuration.' }}
+      </p>
+    </div>
+  {% endif %}
+</section>
+
+<!-- Single Delete Confirmation Modal -->
+<div id="detail-delete-modal" class="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-delete-title">
+  <div class="confirm-modal-dialog">
+    <h3 id="detail-delete-title" style="font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:0.5rem;">
+      Delete This Prediction Record?
+    </h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:1.15rem;">
+      Confirm permanent deletion of prediction <code>{{ record.prediction_id }}</code> and its exclusively stored image/explanation files.
+    </p>
+    <form method="POST" action="{{ url_for('delete_prediction_history_item', prediction_id=record.prediction_id) }}">
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" id="cancel-detail-delete" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" style="background:var(--danger); border-color:var(--danger);">
+          Confirm Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const btnDel = document.getElementById("btn-delete-detail-record");
+    const modal = document.getElementById("detail-delete-modal");
+    const cancel = document.getElementById("cancel-detail-delete");
+    if (btnDel && modal) btnDel.addEventListener("click", () => modal.classList.add("active"));
+    if (cancel && modal) {
+      cancel.addEventListener("click", () => modal.classList.remove("active"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("active"); });
+    }
+  });
+</script>
+{% endblock %}

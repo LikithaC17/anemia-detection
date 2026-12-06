@@ -1,0 +1,22 @@
+modality,modality_display,model_id,compatible,ui_exposed,backend_rejects_400,status,reason
+eye_conjunctiva,Eye Conjunctiva,logistic_regression,True,True,False,FIXED AND VERIFIED,"Test Sens=0.717, BalAcc=0.676, AUC=0.738"
+eye_conjunctiva,Eye Conjunctiva,custom_cnn,True,True,False,VERIFIED,"Test Sens=0.767, BalAcc=0.641, AUC=0.682"
+eye_conjunctiva,Eye Conjunctiva,svm,True,True,False,FIXED AND VERIFIED,"Test Sens=0.617, BalAcc=0.657, AUC=0.733"
+eye_conjunctiva,Eye Conjunctiva,resnet18,True,True,False,PARTIALLY WORKING,"Test Sens=0.400, BalAcc=0.620, AUC=0.668"
+eye_conjunctiva,Eye Conjunctiva,decision_tree,True,True,False,PARTIALLY WORKING,"Test Sens=0.667, BalAcc=0.556, AUC=0.620"
+eye_conjunctiva,Eye Conjunctiva,random_forest,True,True,False,FAILED,"Test Sens=0.067, BalAcc=0.533, AUC=0.771"
+eye_conjunctiva,Eye Conjunctiva,knn,True,True,False,FAILED,"Test Sens=0.050, BalAcc=0.520, AUC=0.684"
+palmar_pallor,Palmar Pallor,logistic_regression,True,True,False,VERIFIED,"Test Sens=0.712, BalAcc=0.712, AUC=0.769"
+palmar_pallor,Palmar Pallor,custom_cnn,False,False,True,UNSUPPORTED,No trained checkpoint exists for this modality (Deep Learning trained on Eye Conjunctiva only)
+palmar_pallor,Palmar Pallor,svm,True,True,False,FIXED AND VERIFIED,"Test Sens=0.667, BalAcc=0.709, AUC=0.775"
+palmar_pallor,Palmar Pallor,resnet18,False,False,True,UNSUPPORTED,No trained checkpoint exists for this modality (Deep Learning trained on Eye Conjunctiva only)
+palmar_pallor,Palmar Pallor,decision_tree,True,True,False,PARTIALLY WORKING,"Test Sens=0.515, BalAcc=0.575, AUC=0.610"
+palmar_pallor,Palmar Pallor,random_forest,True,True,False,FAILED,"Test Sens=0.045, BalAcc=0.514, AUC=0.789"
+palmar_pallor,Palmar Pallor,knn,True,True,False,FAILED,"Test Sens=0.061, BalAcc=0.523, AUC=0.765"
+nail_beds,Nail Beds,logistic_regression,True,True,False,PARTIALLY WORKING,"Test Sens=0.375, BalAcc=0.562, AUC=0.483"
+nail_beds,Nail Beds,custom_cnn,False,False,True,UNSUPPORTED,No trained checkpoint exists for this modality (Deep Learning trained on Eye Conjunctiva only)
+nail_beds,Nail Beds,svm,True,True,False,FAILED,"Test Sens=0.000, BalAcc=0.496, AUC=0.245"
+nail_beds,Nail Beds,resnet18,False,False,True,UNSUPPORTED,No trained checkpoint exists for this modality (Deep Learning trained on Eye Conjunctiva only)
+nail_beds,Nail Beds,decision_tree,True,True,False,PARTIALLY WORKING,"Test Sens=0.250, BalAcc=0.459, AUC=0.460"
+nail_beds,Nail Beds,random_forest,True,True,False,FAILED,"Test Sens=0.000, BalAcc=0.500, AUC=0.440"
+nail_beds,Nail Beds,knn,True,True,False,FAILED,"Test Sens=0.000, BalAcc=0.500, AUC=0.320"

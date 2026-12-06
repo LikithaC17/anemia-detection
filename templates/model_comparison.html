@@ -1,148 +1,143 @@
 {% extends "base.html" %}
 
-{% block title %}Model Comparison - Anemia Detection AI{% endblock %}
+{% block title %}Model Comparison - AI-Based Anemia Detection{% endblock %}
 
 {% block content %}
 <div class="page-header">
-  <h2>Model Architecture & Modality Comparison</h2>
-  <p>Comparative analysis of architectural trade-offs, input modalities, feature dimensions, and explainability capabilities across the 17 verified pipelines.</p>
+  <div>
+    <h2>Model Comparison</h2>
+    <p>Compares saved Phase 5 test performance strictly across models trained for your analyzed image modality.</p>
+  </div>
+  {% if latest_prediction %}
+    <a href="{{ url_for('prediction') }}" class="btn btn-secondary btn-sm">Analyze Another Image →</a>
+  {% endif %}
 </div>
 
-<!-- Comparison Matrix Table -->
-<div class="card" style="margin-bottom: 2.5rem;">
-  <div class="card-header">
-    <h3 class="card-title">Cross-Model Capability & Architecture Matrix</h3>
-    <span class="badge badge-primary">Technical Specs</span>
+{% if not latest_prediction %}
+  <div class="empty-state" style="padding:3.5rem 1.5rem;">
+    <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-primary); margin-bottom:0.5rem;">
+      Upload and analyze an image to view compatible model comparisons.
+    </h3>
+    <p style="font-size:0.88rem; max-width:480px; margin:0 auto 1.25rem auto;">
+      Only models trained on the uploaded image's modality are compared here to preserve evaluation validity across modalities.
+    </p>
+    <a href="{{ url_for('prediction') }}" class="btn btn-primary">Go to Image Analysis &amp; Prediction</a>
   </div>
-  <div class="table-responsive">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Model Architecture</th>
-          <th>Model Family</th>
-          <th>Input Dimensions</th>
-          <th>Primary Modalities</th>
-          <th>Explainability Method</th>
-          <th>Inference Speed</th>
-          <th>Key Strength</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Pretrained ResNet-18</strong></td>
-          <td><span class="badge badge-primary">Deep Learning</span></td>
-          <td>224 × 224 × 3 RGB Tensor</td>
-          <td>Eye Conjunctiva</td>
-          <td>Grad-CAM, LayerCAM, Guided Grad-CAM</td>
-          <td>~28 ms</td>
-          <td>High feature transferability from ImageNet backbone; top test accuracy (77.08%).</td>
-        </tr>
-        <tr>
-          <td><strong>Custom 4-Block CNN</strong></td>
-          <td><span class="badge badge-primary">Deep Learning</span></td>
-          <td>224 × 224 × 3 RGB Tensor</td>
-          <td>Eye Conjunctiva</td>
-          <td>Grad-CAM, LayerCAM, Guided Backprop</td>
-          <td>~14 ms</td>
-          <td>Lightweight parameter footprint (~1.2M params); native 56×56 intermediate CAM resolution.</td>
-        </tr>
-        <tr>
-          <td><strong>Support Vector Machine (RBF)</strong></td>
-          <td><span class="badge badge-secondary">Classical ML</span></td>
-          <td>151 Handcrafted Features</td>
-          <td>Eye, Palm, Nail Beds</td>
-          <td>Kernel SHAP (Bounded Sampling)</td>
-          <td>~8 ms</td>
-          <td>Robust non-linear decision boundary; balanced sensitivity across mucosal redness.</td>
-        </tr>
-        <tr>
-          <td><strong>Logistic Regression</strong></td>
-          <td><span class="badge badge-secondary">Classical ML</span></td>
-          <td>151 Handcrafted Features</td>
-          <td>Eye, Palm, Nail Beds</td>
-          <td>Linear SHAP (Analytical Log-Odds)</td>
-          <td>~2 ms</td>
-          <td>Direct probability calibration; highest test balanced accuracy (71.20% on Palm).</td>
-        </tr>
-        <tr>
-          <td><strong>Random Forest (100 Trees)</strong></td>
-          <td><span class="badge badge-secondary">Classical ML</span></td>
-          <td>151 Handcrafted Features</td>
-          <td>Eye, Palm, Nail Beds</td>
-          <td>Tree SHAP (Exact Polynomial)</td>
-          <td>~5 ms</td>
-          <td>Zero false positive rate on majority class; high specificity (100.0% on Eye).</td>
-        </tr>
-        <tr>
-          <td><strong>K-Nearest Neighbors (k=15)</strong></td>
-          <td><span class="badge badge-secondary">Classical ML</span></td>
-          <td>151 Handcrafted Features</td>
-          <td>Eye, Palm, Nail Beds</td>
-          <td>Kernel SHAP (Bounded Sampling)</td>
-          <td>~4 ms</td>
-          <td>Non-parametric localized density modeling using Minkowski distance.</td>
-        </tr>
-        <tr>
-          <td><strong>Decision Tree</strong></td>
-          <td><span class="badge badge-secondary">Classical ML</span></td>
-          <td>151 Handcrafted Features</td>
-          <td>Eye, Palm, Nail Beds</td>
-          <td>Tree SHAP (Exact Polynomial)</td>
-          <td>~1 ms</td>
-          <td>Simple hierarchical rule extraction; fast inference baseline.</td>
-        </tr>
-      </tbody>
-    </table>
+{% else %}
+  <!-- Modality & Evaluation Distinction Banner -->
+  <div class="inline-alert warning" style="margin-bottom:1.5rem;">
+    <span>
+      <strong>Modality Scope: {{ latest_prediction.modality_display }} ({{ compatible_metrics|length }} Compatible Models)</strong> —
+      Metrics below are pre-evaluated Phase 5 test cohort benchmarks (not computed from your single uploaded image, which predicted <strong>{{ latest_prediction.result.display_class }}</strong> using <strong>{{ latest_prediction.model_name }}</strong>).
+    </span>
   </div>
-</div>
 
-<!-- Selection Criteria & Medical Imbalance Discussion -->
-<div class="grid-2" style="margin-bottom: 2.5rem;">
+  <!-- Interactive Modality Performance Chart -->
   <div class="card">
     <div class="card-header">
-      <h3 class="card-title">Model Selection Criteria (Phase 5 Protocol)</h3>
-      <span class="badge badge-secondary">Methodology</span>
+      <div>
+        <h3 class="card-title">{{ latest_prediction.modality_display }} — Test Metric Comparison Chart</h3>
+        <div class="card-subtitle">Hover bars for exact percentages across Balanced Accuracy, Sensitivity, Specificity, and ROC-AUC</div>
+      </div>
+      <span class="badge badge-primary">Phase 5 Test Set</span>
     </div>
-    <div style="font-size: 0.88rem; color: var(--slate-700); line-height: 1.6;">
-      <p style="margin-bottom: 0.75rem;">
-        In clinical screening applications, <strong>raw accuracy is misleading</strong>. Because non-anemic cases outnumber anemic cases by up to 15:1 in non-hospital populations, a trivial classifier predicting all negatives could achieve >90% accuracy while missing 100% of anemic individuals.
-      </p>
-      <p style="margin-bottom: 0.75rem;">
-        Therefore, our Phase 5 evaluation protocol prioritized:
-      </p>
-      <ul style="padding-left: 1.25rem; font-size: 0.84rem;">
-        <li><strong>Balanced Accuracy:</strong> Arithmetic mean of sensitivity and specificity, penalizing majority-class bias.</li>
-        <li><strong>Sensitivity / Recall:</strong> Ability to detect true anemia cases without false reassurances.</li>
-        <li><strong>Precision-Recall AUC (PR-AUC):</strong> Diagnostic reliability under severe class skew.</li>
-      </ul>
+    <div class="chart-canvas-wrap">
+      <canvas id="modality-comparison-canvas" aria-label="Compatible model comparison chart"></canvas>
     </div>
   </div>
 
+  <!-- Compatible Models Metrics Table -->
   <div class="card">
     <div class="card-header">
-      <h3 class="card-title">Modality Performance Comparison</h3>
-      <span class="badge badge-primary">Phase 5 Findings</span>
+      <div>
+        <h3 class="card-title">Compatible Models Performance Table ({{ latest_prediction.modality_display }})</h3>
+        <div class="card-subtitle">Highlighted row indicates the model selected for your prediction</div>
+      </div>
+      <span class="badge badge-secondary">{{ compatible_metrics|length }} Models</span>
     </div>
-    <img src="{{ url_for('static', filename='images/charts/f1_score_comparison.png') }}" alt="F1 Score Comparison" style="width: 100%; border-radius: 6px;">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Type</th>
+            <th>Accuracy</th>
+            <th>Balanced Acc</th>
+            <th>Precision</th>
+            <th>Recall / Sens</th>
+            <th>Specificity</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in compatible_metrics %}
+          {% set is_sel = (row.model_name|lower in latest_prediction.model_name|lower) or (row.model_name == 'SVM' and 'Support Vector Machine' in latest_prediction.model_name) or (row.model_name == 'KNN' and 'Nearest Neighbors' in latest_prediction.model_name) %}
+          <tr class="{% if is_sel %}selected-row{% endif %}">
+            <td>
+              <strong>{{ row.model_name }}</strong>
+              {% if is_sel %}<span class="badge badge-primary" style="margin-left:0.35rem;">Selected</span>{% endif %}
+            </td>
+            <td><span class="badge {% if row.model_type == 'Deep Learning' %}badge-primary{% else %}badge-secondary{% endif %}">{{ row.model_type }}</span></td>
+            <td>{{ "%.2f"|format(row.accuracy * 100) }}%</td>
+            <td><strong>{{ "%.2f"|format(row.balanced_accuracy * 100) }}%</strong></td>
+            <td>{{ "%.2f"|format(row.precision * 100) }}%</td>
+            <td>{{ "%.2f"|format(row.recall_sensitivity * 100) }}%</td>
+            <td>{{ "%.2f"|format(row.specificity * 100) }}%</td>
+            <td>{{ "%.4f"|format(row.f1_score) }}</td>
+            <td>{{ "%.4f"|format(row.roc_auc) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
-</div>
 
-<!-- Comparison Charts Grid -->
-<div class="grid-2">
-  <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">Recall (Sensitivity) Comparison</h3>
-      <span class="badge badge-secondary">Clinical Detection</span>
+  <!-- Modality ROC & Precision-Recall Curves -->
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <h3 class="card-title">ROC Curves ({{ latest_prediction.modality_display }})</h3>
+        <span class="badge badge-neutral">Phase 5</span>
+      </div>
+      <div class="zoomable-wrap" data-zoom-title="ROC Curves — {{ latest_prediction.modality_display }}">
+        <img src="{{ url_for('static', filename='images/charts/' + latest_prediction.roc_filename) }}" alt="ROC Curves">
+        <span class="zoom-hint">Zoom</span>
+      </div>
     </div>
-    <img src="{{ url_for('static', filename='images/charts/recall_comparison.png') }}" alt="Recall Comparison" style="width: 100%; border-radius: 6px;">
-  </div>
 
-  <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">ROC-AUC Comparison</h3>
-      <span class="badge badge-secondary">Discriminative Power</span>
+    <div class="card" style="margin-bottom:0;">
+      <div class="card-header">
+        <h3 class="card-title">Precision-Recall Curves ({{ latest_prediction.modality_display }})</h3>
+        <span class="badge badge-neutral">Phase 5</span>
+      </div>
+      <div class="zoomable-wrap" data-zoom-title="Precision-Recall Curves — {{ latest_prediction.modality_display }}">
+        <img src="{{ url_for('artifact_image', subpath=latest_prediction.pr_subpath) }}" alt="Precision Recall Curves">
+        <span class="zoom-hint">Zoom</span>
+      </div>
     </div>
-    <img src="{{ url_for('static', filename='images/charts/roc_auc_comparison.png') }}" alt="ROC-AUC Comparison" style="width: 100%; border-radius: 6px;">
   </div>
-</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if latest_prediction and compatible_metrics %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const rows = {{ compatible_metrics | tojson }};
+    function drawChart() {
+      const labels = rows.map((r) => r.model_name);
+      const series = [
+        { name: "Balanced Acc", color: "#0f2942", values: rows.map((r) => +(r.balanced_accuracy * 100).toFixed(2)) },
+        { name: "Sensitivity", color: "#0d9488", values: rows.map((r) => +(r.recall_sensitivity * 100).toFixed(2)) },
+        { name: "Specificity", color: "#0284c7", values: rows.map((r) => +(r.specificity * 100).toFixed(2)) },
+        { name: "ROC-AUC (x100)", color: "#d97706", values: rows.map((r) => +(r.roc_auc * 100).toFixed(2)) }
+      ];
+      window.renderGroupedBarChart("modality-comparison-canvas", labels, series, { maxVal: 100 });
+    }
+    drawChart();
+    window.addEventListener("resize", drawChart);
+  });
+</script>
+{% endif %}
 {% endblock %}

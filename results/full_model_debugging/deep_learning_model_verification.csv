@@ -1,0 +1,3 @@
+model_id,modality,checkpoint_path,eval_mode,input_shape,rgb_and_imagenet_norm,repeatability_max_diff,val_bal_acc,test_bal_acc,test_sens,test_spec,test_brier,test_ece,status
+custom_cnn,eye_conjunctiva,models/deep_learning/cnn/best_custom_cnn_eye.pth,True,"(1, 3, 224, 224)",True,0.0,0.6773,0.641,0.7667,0.5154,0.2395,0.3327,VERIFIED
+resnet18,eye_conjunctiva,models/deep_learning/resnet18/best_resnet18_eye.pth,True,"(1, 3, 224, 224)",True,0.0,0.6404,0.6198,0.4,0.8395,0.16,0.137,PARTIALLY WORKING

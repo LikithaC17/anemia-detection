@@ -1,114 +1,166 @@
 {% extends "base.html" %}
 
-{% block title %}Image Analysis & Prediction - Anemia Detection AI{% endblock %}
+{% block title %}Image Analysis & Anemia Prediction{% endblock %}
 
 {% block content %}
 <div class="page-header">
-  <h2>Image Analysis & Anemia Prediction</h2>
-  <p>Select an anatomical modality and verified trained model, then upload an image for automated classification and explainability.</p>
+  <div>
+    <h2>Image Analysis &amp; Anemia Prediction</h2>
+    <p>Upload any ONE supported image (Eye, Palm, or Nail Beds), select a compatible configuration, and run binary classification.</p>
+  </div>
 </div>
 
 <div class="grid-2">
-  <!-- Left Column: Input Form -->
+  <!-- Section A & B: Image Upload + Select Configuration -->
   <div class="card">
     <div class="card-header">
-      <h3 class="card-title">1. Select Configuration</h3>
+      <h3 class="card-title">Select Configuration &amp; Image Upload</h3>
       <span id="model-type-badge" class="badge badge-primary">Deep Learning</span>
     </div>
 
-    <form id="analysis-form" action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data">
-      
-      <!-- Modality Selection -->
+    <div id="upload-error-box" class="inline-alert error" style="display:none;" role="alert">
+      <span id="upload-error-text"></span>
+    </div>
+
+    <form id="analysis-form" action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" novalidate>
+      <!-- Select Configuration -->
       <div class="form-group">
         <label for="modality-select" class="form-label">Anatomical Modality</label>
         <select id="modality-select" name="modality" class="form-select">
-          <option value="eye_conjunctiva" selected>Eye Conjunctiva (Palpebral Conjunctiva)</option>
-          <option value="palmar_pallor">Palmar Pallor (Palm Surface)</option>
-          <option value="nail_beds">Nail Beds (Fingernails)</option>
-        </select>
-        <small style="color: var(--slate-500); font-size: 0.78rem; display: block; margin-top: 0.25rem;">
-          Deep Learning models are exclusively trained on Eye Conjunctiva. Classical ML is available for all modalities.
-        </small>
-      </div>
-
-      <!-- Model Selection -->
-      <div class="form-group">
-        <label for="model-select" class="form-label">Trained Model</label>
-        <select id="model-select" name="model_id" class="form-select">
-          <!-- Dynamically populated via JS -->
+          <option value="eye_conjunctiva" {% if latest_prediction and latest_prediction.modality == 'eye_conjunctiva' %}selected{% elif not latest_prediction %}selected{% endif %}>Eye Conjunctiva</option>
+          <option value="palmar_pallor" {% if latest_prediction and latest_prediction.modality == 'palmar_pallor' %}selected{% endif %}>Palmar Pallor</option>
+          <option value="nail_beds" {% if latest_prediction and latest_prediction.modality == 'nail_beds' %}selected{% endif %}>Nail Beds</option>
         </select>
       </div>
 
-      <!-- Upload Dropzone -->
       <div class="form-group">
-        <label class="form-label">Upload Image</label>
-        <div id="upload-dropzone" class="dropzone">
-          <div class="dropzone-icon">📷</div>
-          <div class="dropzone-text">Click to browse or drag & drop image here</div>
-          <div class="dropzone-hint">Supports JPG, JPEG, and PNG (Max 16 MB)</div>
+        <label for="model-select" class="form-label">Compatible Model</label>
+        <select id="model-select" name="model_id" class="form-select" data-selected-model="{{ latest_prediction.model_id if latest_prediction else '' }}"></select>
+        <div id="model-advisory-note" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.4rem; line-height:1.45;"></div>
+      </div>
+
+      <!-- Single Image Upload -->
+      <div class="form-group">
+        <label for="file-input" class="form-label">Upload Single Image (JPG, JPEG, PNG • Max 16 MB)</label>
+        <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drag and drop image or browse files">
+          <div class="dropzone-icon-wrap" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="dropzone-text">Click to browse or drag &amp; drop one image</div>
+          <div class="dropzone-hint">Supports JPG, JPEG, or PNG (Eye, Palm, or Nail Tips)</div>
+          <div style="margin-top:0.75rem;">
+            <button type="button" id="browse-btn" class="btn btn-secondary btn-sm">Browse Image</button>
+          </div>
         </div>
-        <input type="file" id="file-input" name="image" accept=".jpg,.jpeg,.png" style="display: none;">
+        <input type="file" id="file-input" name="image" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none;">
       </div>
 
-      <!-- Preview Area -->
+      <!-- Uploaded Image Preview -->
       <div id="preview-container" class="preview-container">
-        <img id="preview-image" class="preview-img" alt="Selected Preview">
-        <div id="file-name-display" style="font-size: 0.82rem; font-weight: 600; color: var(--slate-700); margin: 0.5rem 0;"></div>
-        <button type="button" id="remove-btn" class="btn btn-secondary" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">
-          ✕ Remove Image
-        </button>
+        <img id="preview-image" class="preview-img" alt="Selected Image Preview">
+        <div class="preview-meta">
+          <div style="text-align:left;">
+            <div id="file-name-display" style="font-size:0.84rem; font-weight:700; color:var(--text-primary);"></div>
+            <div id="file-size-display" style="font-size:0.75rem; color:var(--text-muted);"></div>
+          </div>
+          <div style="display:flex; gap:0.45rem;">
+            <button type="button" id="replace-btn" class="btn btn-secondary btn-sm">Replace</button>
+            <button type="button" id="remove-btn" class="btn btn-danger-outline btn-sm">Remove</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Submit Button -->
-      <div style="margin-top: 1.5rem;">
-        <button type="submit" id="submit-btn" class="btn btn-primary btn-lg" style="width: 100%;">
-          <span id="submit-spinner" class="spinner" style="display: none; margin-right: 0.5rem;"></span>
-          <span id="submit-btn-text">🔬 Execute Analysis & XAI</span>
-        </button>
-      </div>
+      <!-- Analyze / Predict Button -->
+      <button type="submit" id="submit-btn" class="btn btn-primary btn-lg" style="width:100%; margin-top:0.75rem;">
+        <span id="submit-spinner" class="spinner" style="display:none;"></span>
+        <span id="submit-btn-text">Analyze &amp; Predict</span>
+      </button>
     </form>
   </div>
 
-  <!-- Right Column: Protocol Guidelines & Preprocessing Info -->
-  <div>
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">Image Acquisition Protocol</h3>
-        <span class="badge badge-secondary">Research Standards</span>
-      </div>
-      <div style="font-size: 0.88rem; color: var(--slate-700); line-height: 1.6;">
-        <div style="margin-bottom: 1rem;">
-          <strong style="color: var(--primary);">👁️ Eye Conjunctiva:</strong>
-          <p style="font-size: 0.82rem; color: var(--slate-500); margin-top: 0.15rem;">
-            Gently pull down the lower eyelid to expose the palpebral conjunctiva. Ensure sharp focus on the mucosal surface without excessive direct flash glare.
-          </p>
-        </div>
-        <div style="margin-bottom: 1rem;">
-          <strong style="color: var(--secondary);">✋ Palmar Pallor:</strong>
-          <p style="font-size: 0.82rem; color: var(--slate-500); margin-top: 0.15rem;">
-            Place hand flat against a neutral non-reflective background. Hand should be open, relaxed, and evenly illuminated.
-          </p>
-        </div>
-        <div style="margin-bottom: 1rem;">
-          <strong style="color: #6366f1;">💅 Nail Beds:</strong>
-          <p style="font-size: 0.82rem; color: var(--slate-500); margin-top: 0.15rem;">
-            Capture unpolished fingernails under standardized daylight spectrum illumination, focusing on the lunula and capillary bed.
-          </p>
-        </div>
-      </div>
+  <!-- Section C: Anemia Prediction Result -->
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Anemia Prediction</h3>
+      {% if latest_prediction %}
+        <span class="badge badge-secondary">Analysis Complete</span>
+      {% else %}
+        <span class="badge badge-neutral">Awaiting Image</span>
+      {% endif %}
     </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">Automated Preprocessing Flow</h3>
+    {% if latest_prediction %}
+      {% set res = latest_prediction.result %}
+      <div class="prediction-banner {% if res.display_class == 'ANEMIC' %}anemic{% else %}non-anemic{% endif %}">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span class="badge {% if res.display_class == 'ANEMIC' %}badge-anemia{% else %}badge-non-anemia{% endif %}">
+            Classification Result
+          </span>
+          <span style="font-size:0.76rem; color:var(--text-muted);">{{ latest_prediction.timestamp }}</span>
+        </div>
+
+        <h4 class="prediction-title">{{ res.display_class }}</h4>
+
+        <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0.3rem;">
+          Modality: <strong>{{ latest_prediction.modality_display }}</strong> &bull;
+          Model: <strong>{{ latest_prediction.model_name }}</strong>
+        </p>
+
+        {% if res.confidence is not none %}
+          <div class="meter-wrapper">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem; flex-wrap:wrap; gap:0.35rem;">
+              <span>
+                {% if res.probability_mismatch %}Platt Probability Score{% elif res.leaf_id is not none %}Leaf #{{ res.leaf_id }} Ratio{% else %}Confidence Score{% endif %}:
+                <strong>{{ res.confidence }}%</strong>
+              </span>
+              <span>
+                P(Anemia): <strong>{{ res.prob_anemia }}</strong>
+                {% if res.decision_score is not none %}&bull; Margin: <strong>{{ res.decision_score }}</strong>{% endif %}
+              </span>
+            </div>
+            <div class="meter-bar">
+              <div class="meter-fill {% if res.display_class == 'ANEMIC' %}anemic{% else %}non-anemic{% endif %}" style="width:{{ res.confidence }}%;"></div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if res.confidence_note %}
+          <p style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.55rem; line-height:1.45;">
+            {{ res.confidence_note }}
+          </p>
+        {% endif %}
       </div>
-      <ul style="font-size: 0.85rem; color: var(--slate-700); padding-left: 1.25rem; line-height: 1.7;">
-        <li><strong>Cryptographic Verification:</strong> SHA-256 hash checks and mime-type validation.</li>
-        <li><strong>Deep Learning Pipeline:</strong> Bilinear interpolation to 224×224 and PyTorch ImageNet tensor normalization.</li>
-        <li><strong>Classical ML Pipeline:</strong> Extraction of 151 scalar features (RGB/HSV/LAB histograms, GLCM contrast, LBP texture) followed by z-score standardization.</li>
-        <li><strong>Real-Time Explainability:</strong> Dynamic generation of Grad-CAM / LayerCAM / Guided Backprop or SHAP waterfall plots.</li>
-      </ul>
-    </div>
+
+      <div style="text-align:center; margin-bottom:1.15rem;">
+        <div class="zoomable-wrap" data-zoom-title="Analyzed Image ({{ latest_prediction.modality_display }})" style="max-width:260px; margin:0 auto;">
+          <img src="{{ url_for('static', filename=latest_prediction.uploaded_image_rel) }}" alt="Uploaded Image">
+          <span class="zoom-hint">Zoom</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.55rem; flex-wrap:wrap; justify-content:center; margin-bottom:1rem;">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Open Dashboard →</a>
+        <a href="{{ url_for('model_comparison') }}" class="btn btn-secondary btn-sm">Model Comparison →</a>
+        <a href="{{ url_for('explainable_ai') }}" class="btn btn-secondary btn-sm">Explainable AI →</a>
+      </div>
+
+      <div class="disclaimer-callout">
+        <p style="font-size:0.78rem; line-height:1.45;">
+          This application is an academic research prototype and is not a substitute for professional medical diagnosis or laboratory testing.
+        </p>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p style="font-weight:600; color:var(--text-secondary); margin-bottom:0.35rem;">No Image Analyzed Yet</p>
+        <p style="font-size:0.84rem; max-width:360px; margin:0 auto;">
+          Select a modality and compatible model, upload a single eye, palm, or nail-tip image, and click <strong>Analyze &amp; Predict</strong> to display <strong>ANEMIC</strong> or <strong>NON-ANEMIC</strong>.
+        </p>
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

@@ -1,0 +1,18 @@
+modality,model_id,model_name,model_type,samples_tested,parity_matches,xai_passes,correct_predictions,status
+eye_conjunctiva,resnet18,Pretrained ResNet-18,Deep Learning,8,8,8,6,VERIFIED
+eye_conjunctiva,custom_cnn,Custom CNN,Deep Learning,8,8,8,6,VERIFIED
+eye_conjunctiva,svm,Support Vector Machine (RBF),Classical ML,8,8,8,5,VERIFIED
+eye_conjunctiva,random_forest,Random Forest,Classical ML,8,8,8,5,VERIFIED
+eye_conjunctiva,logistic_regression,Logistic Regression,Classical ML,8,8,8,6,FIXED AND VERIFIED
+eye_conjunctiva,knn,K-Nearest Neighbors,Classical ML,8,8,8,4,VERIFIED
+eye_conjunctiva,decision_tree,Decision Tree,Classical ML,8,8,8,6,VERIFIED
+palmar_pallor,svm,Support Vector Machine (RBF),Classical ML,8,8,8,6,VERIFIED
+palmar_pallor,random_forest,Random Forest,Classical ML,8,8,8,4,VERIFIED
+palmar_pallor,logistic_regression,Logistic Regression,Classical ML,8,8,8,5,VERIFIED
+palmar_pallor,knn,K-Nearest Neighbors,Classical ML,8,8,8,4,VERIFIED
+palmar_pallor,decision_tree,Decision Tree,Classical ML,8,8,8,6,VERIFIED
+nail_beds,svm,Support Vector Machine (RBF),Classical ML,8,8,8,4,VERIFIED
+nail_beds,random_forest,Random Forest,Classical ML,8,8,8,4,VERIFIED
+nail_beds,logistic_regression,Logistic Regression,Classical ML,8,8,8,4,VERIFIED
+nail_beds,knn,K-Nearest Neighbors,Classical ML,8,8,8,4,VERIFIED
+nail_beds,decision_tree,Decision Tree,Classical ML,8,8,8,5,VERIFIED

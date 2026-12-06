@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction History - AI-Based Anemia Detection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Prediction History</h2>
+    <p>Automatically saves completed anemia analyses with immutable evaluation and Explainable AI snapshots.</p>
+  </div>
+  <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+    <span id="history-count-badge" class="badge badge-primary">{{ records|length }} Saved Record{% if records|length != 1 %}s{% endif %}</span>
+    {% if records %}
+      <button type="button" id="btn-delete-all-history" class="btn btn-danger-outline btn-sm" aria-label="Delete all prediction history">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+        <span>Delete All</span>
+      </button>
+    {% endif %}
+    <a href="{{ url_for('prediction') }}" class="btn btn-primary btn-sm">New Prediction →</a>
+  </div>
+</div>
+
+{% if db_error %}
+  <div class="inline-alert error" role="alert" style="margin-bottom:1.25rem;">
+    <span>{{ db_error }}</span>
+  </div>
+{% endif %}
+
+{% if not records %}
+  <div id="history-empty-state" class="empty-state" style="padding:3.5rem 1.5rem;">
+    <h3 style="font-size:1.12rem; font-weight:700; color:var(--text-primary); margin-bottom:0.5rem;">
+      No prediction history available. Upload an image to create your first prediction record.
+    </h3>
+    <p style="font-size:0.88rem; max-width:480px; margin:0 auto 1.25rem auto;">
+      Completed predictions from uploaded images are persisted automatically alongside their model metrics and explainability artifacts.
+    </p>
+    <a href="{{ url_for('prediction') }}" class="btn btn-primary">Go to Image Analysis &amp; Prediction</a>
+  </div>
+{% else %}
+  <!-- Filter & Search Controls -->
+  <div class="history-toolbar" role="region" aria-label="Filter prediction history">
+    <div class="history-filters">
+      <input type="text" id="history-search-input" class="history-filter-input" placeholder="Search filename, ID, or model..." aria-label="Search prediction history">
+      <select id="history-modality-filter" class="history-filter-input" aria-label="Filter by modality">
+        <option value="all">All Modalities</option>
+        <option value="eye_conjunctiva">Eye Conjunctiva</option>
+        <option value="palmar_pallor">Palmar Pallor</option>
+        <option value="nail_beds">Nail Beds</option>
+      </select>
+      <select id="history-result-filter" class="history-filter-input" aria-label="Filter by classification result">
+        <option value="all">All Results</option>
+        <option value="ANEMIC">ANEMIC</option>
+        <option value="NON-ANEMIC">NON-ANEMIC</option>
+      </select>
+      <input type="date" id="history-date-filter" class="history-filter-input" aria-label="Filter by prediction date">
+    </div>
+    <button type="button" id="history-reset-filters" class="btn btn-secondary btn-sm">Clear Filters</button>
+  </div>
+
+  <!-- Prediction History Records Grid -->
+  <div id="history-card-grid" class="history-card-grid">
+    {% for rec in records %}
+      <article
+        class="history-card"
+        data-prediction-id="{{ rec.prediction_id }}"
+        data-modality="{{ rec.modality }}"
+        data-result="{{ rec.predicted_class }}"
+        data-date="{{ rec.created_at[:10] }}"
+        data-search="{{ (rec.prediction_id + ' ' + rec.image_filename + ' ' + rec.model_name + ' ' + rec.modality_display + ' ' + rec.input_method)|lower }}"
+      >
+        <div class="history-card-top">
+          <div class="history-thumb-wrap">
+            {% if rec.image_exists %}
+              <img src="{{ url_for('static', filename=rec.image_storage_path) }}" alt="{{ rec.modality_display }} thumbnail">
+            {% else %}
+              <span class="history-thumb-missing">Image file unavailable</span>
+            {% endif %}
+          </div>
+          <div class="history-card-meta">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+              <span class="badge {% if rec.predicted_class == 'ANEMIC' %}badge-anemia{% else %}badge-non-anemia{% endif %}">
+                {{ rec.predicted_class }}
+              </span>
+              <span style="font-size:0.74rem; color:var(--text-muted);">{{ rec.created_at }}</span>
+            </div>
+            <div style="font-size:0.9rem; font-weight:700; color:var(--text-primary); word-break:break-word;">
+              {{ rec.model_name }}
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:0.2rem;">
+              <strong>{{ rec.modality_display }}</strong> &bull; {{ rec.input_method }}
+            </div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.2rem;">
+              {% if rec.confidence is not none %}
+                Confidence: <strong>{{ rec.confidence }}%</strong> &bull;
+              {% else %}
+                Confidence: <strong>N/A</strong> &bull;
+              {% endif %}
+              ID: <code>{{ rec.prediction_id }}</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-card-actions">
+          <a href="{{ url_for('prediction_history_detail', prediction_id=rec.prediction_id) }}" class="btn btn-secondary btn-sm">
+            View Details →
+          </a>
+          <button
+            type="button"
+            class="btn-icon-danger btn-delete-single"
+            data-prediction-id="{{ rec.prediction_id }}"
+            data-delete-url="{{ url_for('delete_prediction_history_item', prediction_id=rec.prediction_id) }}"
+            data-label="{{ rec.modality_display }} ({{ rec.predicted_class }}, {{ rec.created_at }})"
+            aria-label="Delete prediction {{ rec.prediction_id }}"
+            title="Delete prediction"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div id="history-filter-empty" class="empty-state" style="display:none; margin-top:1rem;">
+    <p style="font-weight:600; color:var(--text-secondary);">No saved predictions match your current filter criteria.</p>
+  </div>
+{% endif %}
+
+<!-- Single Delete Confirmation Modal -->
+<div id="history-delete-modal" class="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-single-title">
+  <div class="confirm-modal-dialog">
+    <h3 id="delete-single-title" style="font-size:1.05rem; font-weight:700; color:var(--text-primary); margin-bottom:0.5rem;">
+      Delete Prediction Record?
+    </h3>
+    <p id="delete-single-desc" style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:1.15rem;">
+      Are you sure you want to permanently delete this prediction record and its associated uploaded and Explainable AI artifacts? Original datasets and trained models are untouched.
+    </p>
+    <form id="delete-single-form" method="POST" action="">
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" id="cancel-single-delete" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="submit" id="confirm-single-delete" class="btn btn-primary btn-sm" style="background:var(--danger); border-color:var(--danger);">
+          Confirm Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete All Confirmation Modal -->
+<div id="history-delete-all-modal" class="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-all-title">
+  <div class="confirm-modal-dialog">
+    <h3 id="delete-all-title" style="font-size:1.05rem; font-weight:700; color:var(--danger); margin-bottom:0.5rem;">
+      Delete All Prediction History?
+    </h3>
+    <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:1.15rem;">
+      This action will permanently delete <strong>all saved prediction history records</strong> and their exclusively owned uploaded images and explanation artifacts. Original datasets, checkpoints, and Phase 1–6 evaluation reports will remain untouched.
+    </p>
+    <form id="delete-all-form" method="POST" action="{{ url_for('delete_all_prediction_history') }}">
+      <input type="hidden" name="confirm_delete_all" value="true">
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" id="cancel-delete-all" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="submit" id="confirm-delete-all-btn" class="btn btn-primary btn-sm" style="background:var(--danger); border-color:var(--danger);">
+          Delete All Permanently
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // 1. Client-side filtering
+    const searchInput = document.getElementById("history-search-input");
+    const modFilter = document.getElementById("history-modality-filter");
+    const resFilter = document.getElementById("history-result-filter");
+    const dateFilter = document.getElementById("history-date-filter");
+    const resetFiltersBtn = document.getElementById("history-reset-filters");
+    const grid = document.getElementById("history-card-grid");
+    const filterEmpty = document.getElementById("history-filter-empty");
+
+    function applyHistoryFilters() {
+      if (!grid) return;
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      const mod = modFilter ? modFilter.value : "all";
+      const res = resFilter ? resFilter.value : "all";
+      const dt = dateFilter ? dateFilter.value : "";
+      let visible = 0;
+
+      Array.from(grid.querySelectorAll(".history-card")).forEach((card) => {
+        const matchQ = !q || (card.dataset.search || "").includes(q);
+        const matchM = mod === "all" || card.dataset.modality === mod;
+        const matchR = res === "all" || card.dataset.result === res;
+        const matchD = !dt || card.dataset.date === dt;
+        const show = matchQ && matchM && matchR && matchD;
+        card.style.display = show ? "flex" : "none";
+        if (show) visible += 1;
+      });
+      if (filterEmpty) filterEmpty.style.display = visible === 0 ? "block" : "none";
+    }
+
+    [searchInput, modFilter, resFilter, dateFilter].forEach((el) => {
+      if (el) el.addEventListener("input", applyHistoryFilters);
+      if (el) el.addEventListener("change", applyHistoryFilters);
+    });
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener("click", () => {
+        if (searchInput) searchInput.value = "";
+        if (modFilter) modFilter.value = "all";
+        if (resFilter) resFilter.value = "all";
+        if (dateFilter) dateFilter.value = "";
+        applyHistoryFilters();
+      });
+    }
+
+    // 2. Individual Delete Confirmation Modal
+    const singleModal = document.getElementById("history-delete-modal");
+    const singleForm = document.getElementById("delete-single-form");
+    const singleDesc = document.getElementById("delete-single-desc");
+    const cancelSingle = document.getElementById("cancel-single-delete");
+
+    document.querySelectorAll(".btn-delete-single").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!singleModal || !singleForm) return;
+        singleForm.action = btn.dataset.deleteUrl;
+        if (singleDesc) {
+          singleDesc.textContent = "Are you sure you want to permanently delete prediction \"" + (btn.dataset.label || btn.dataset.predictionId) + "\" and its associated stored artifacts?";
+        }
+        singleModal.classList.add("active");
+      });
+    });
+    if (cancelSingle && singleModal) {
+      cancelSingle.addEventListener("click", () => singleModal.classList.remove("active"));
+      singleModal.addEventListener("click", (e) => { if (e.target === singleModal) singleModal.classList.remove("active"); });
+    }
+
+    // 3. Delete All Confirmation Modal
+    const deleteAllBtn = document.getElementById("btn-delete-all-history");
+    const deleteAllModal = document.getElementById("history-delete-all-modal");
+    const cancelDeleteAll = document.getElementById("cancel-delete-all");
+    if (deleteAllBtn && deleteAllModal) {
+      deleteAllBtn.addEventListener("click", () => deleteAllModal.classList.add("active"));
+    }
+    if (cancelDeleteAll && deleteAllModal) {
+      cancelDeleteAll.addEventListener("click", () => deleteAllModal.classList.remove("active"));
+      deleteAllModal.addEventListener("click", (e) => { if (e.target === deleteAllModal) deleteAllModal.classList.remove("active"); });
+    }
+  });
+</script>
+{% endblock %}

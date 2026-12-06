@@ -3,68 +3,102 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}AI-Based Anemia Detection{% endblock %} - Research Prototype</title>
+  <title>{% block title %}AI-Based Anemia Detection{% endblock %} — AnemiaScan AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2228%22>🩺</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f2942'/><path d='M16 6c-4 5.5-7 9.2-7 13a7 7 0 0 0 14 0c0-3.8-3-7.5-7-13z' fill='%2314b8a6'/></svg>">
 </head>
 <body>
-
-  <!-- Medical Research Disclaimer Banner -->
-  <div class="disclaimer-banner">
-    ⚠️ <strong>Academic Research Prototype Notice:</strong> This platform is designed solely for computer vision and machine learning academic research. Predictions and explainability heatmaps do not constitute medical advice or clinical diagnosis.
+  <!-- Research Notice Banner -->
+  <div class="disclaimer-banner" role="note">
+    <strong>Academic Research Prototype:</strong> This application is an academic research prototype and is not a substitute for professional medical diagnosis or laboratory testing.
   </div>
 
-  <!-- Navigation Bar -->
+  <!-- Simple 5-Item Navigation Header -->
   <header class="header-nav">
     <div class="nav-container">
       <a href="{{ url_for('index') }}" class="logo-area">
-        <div class="logo-icon">🩸</div>
+        <div class="logo-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            <path d="M8 14h2l1.5-3 2 5 1.5-2h2"></path>
+          </svg>
+        </div>
         <div class="logo-text">
           <h1>AnemiaScan AI</h1>
           <span>Image Processing • ML • DL • XAI</span>
         </div>
       </a>
-      <ul class="nav-links">
-        <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
-        <li><a href="{{ url_for('prediction') }}" class="{% if request.endpoint in ['prediction', 'predict'] %}active{% endif %}">Prediction</a></li>
-        <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
-        <li><a href="{{ url_for('model_comparison') }}" class="{% if request.endpoint == 'model_comparison' %}active{% endif %}">Model Comparison</a></li>
-        <li><a href="{{ url_for('explainable_ai') }}" class="{% if request.endpoint == 'explainable_ai' %}active{% endif %}">Explainable AI</a></li>
-        <li><a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">About</a></li>
-      </ul>
+
+      <button type="button" id="nav-toggle-btn" class="nav-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav-links">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav aria-label="Main Navigation">
+        <ul id="primary-nav-links" class="nav-links">
+          <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('prediction') }}" class="{% if request.endpoint in ['prediction', 'predict'] %}active{% endif %}">Prediction</a></li>
+          <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+          <li><a href="{{ url_for('model_comparison') }}" class="{% if request.endpoint == 'model_comparison' %}active{% endif %}">Model Comparison</a></li>
+          <li><a href="{{ url_for('explainable_ai') }}" class="{% if request.endpoint == 'explainable_ai' %}active{% endif %}">Explainable AI</a></li>
+          <li><a href="{{ url_for('prediction_history') }}" class="{% if request.endpoint in ['prediction_history', 'prediction_history_detail'] %}active{% endif %}">Prediction History</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <!-- Flash Messages -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <div style="max-width: 1200px; margin: 1rem auto 0 auto; padding: 0 1.5rem;">
+      <div style="max-width: 1260px; width: 100%; margin: 1rem auto 0 auto; padding: 0 1.5rem;">
         {% for category, message in messages %}
-          <div style="padding: 0.85rem 1.25rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; {% if category == 'error' %}background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;{% elif category == 'success' %}background-color: #d1fae5; color: #065f46; border: 1px solid #86efac;{% else %}background-color: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;{% endif %}">
-            {{ message }}
+          <div class="inline-alert {{ category if category in ['error', 'success', 'warning'] else 'warning' }}" role="alert">
+            <span>{{ message }}</span>
           </div>
         {% endfor %}
       </div>
     {% endif %}
   {% endwith %}
 
-  <!-- Main Content Container -->
+  <!-- Main Content -->
   <main class="main-content">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Footer -->
+  <!-- Minimal Footer -->
   <footer class="footer">
-    <div style="max-width: 1200px; margin: 0 auto;">
-      <p style="font-weight: 600; color: var(--slate-700);">AI-Based Anemia Detection Using Image Processing, Machine Learning, Deep Learning, and Explainable AI</p>
-      <p style="font-size: 0.82rem; margin-top: 0.25rem;">Academic Research Prototype • Built with Python, Flask, PyTorch, scikit-learn, and SHAP</p>
-      <div class="footer-disclaimer">
-        <strong>Medical Research Disclaimer:</strong> This software is an academic engineering prototype developed for research in non-invasive biometric analysis. It is NOT certified for diagnostic use. All health-related decisions require standardized laboratory complete blood count (CBC) hemoglobin measurements and evaluation by qualified healthcare practitioners.
-      </div>
-      <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.75rem;">© 2026 Academic Research Project. All rights reserved.</p>
-    </div>
+    <p><strong>AI-Based Anemia Detection Using Image Processing, Machine Learning, Deep Learning and Explainable AI</strong></p>
+    <p style="margin-top:0.25rem; font-size:0.76rem;">Academic research prototype — not intended for medical diagnosis or clinical decision-making.</p>
   </footer>
 
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Lightbox Image Zoom Modal -->
+  <div id="image-lightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <strong id="lightbox-title" style="font-size:0.95rem;">Visualization Inspector</strong>
+        <div style="display:flex; gap:0.4rem; align-items:center;">
+          <button type="button" id="lightbox-zoom-out" class="btn btn-secondary btn-sm" aria-label="Zoom out">−</button>
+          <button type="button" id="lightbox-zoom-reset" class="btn btn-secondary btn-sm">Reset</button>
+          <button type="button" id="lightbox-zoom-in" class="btn btn-secondary btn-sm" aria-label="Zoom in">+</button>
+          <button type="button" id="lightbox-close" class="btn btn-danger-outline btn-sm" aria-label="Close modal">Close</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" alt="Enlarged Visualization">
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/sortable.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

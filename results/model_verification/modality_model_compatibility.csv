@@ -1,0 +1,22 @@
+modality,modality_display,model_id,compatible,ui_dropdown_listed,backend_guard_rejects_400,status,notes
+eye_conjunctiva,Eye Conjunctiva,resnet18,True,True,False,VERIFIED,Deep Learning
+eye_conjunctiva,Eye Conjunctiva,custom_cnn,True,True,False,VERIFIED,Deep Learning
+eye_conjunctiva,Eye Conjunctiva,svm,True,True,False,VERIFIED,Classical ML
+eye_conjunctiva,Eye Conjunctiva,random_forest,True,True,False,VERIFIED,Classical ML
+eye_conjunctiva,Eye Conjunctiva,logistic_regression,True,True,False,VERIFIED,Classical ML
+eye_conjunctiva,Eye Conjunctiva,knn,True,True,False,VERIFIED,Classical ML
+eye_conjunctiva,Eye Conjunctiva,decision_tree,True,True,False,VERIFIED,Classical ML
+palmar_pallor,Palmar Pallor,resnet18,False,False,True,UNSUPPORTED,Deep Learning trained on Eye Conjunctiva only; cleanly rejected for non-Eye modalities
+palmar_pallor,Palmar Pallor,custom_cnn,False,False,True,UNSUPPORTED,Deep Learning trained on Eye Conjunctiva only; cleanly rejected for non-Eye modalities
+palmar_pallor,Palmar Pallor,svm,True,True,False,VERIFIED,Classical ML
+palmar_pallor,Palmar Pallor,random_forest,True,True,False,VERIFIED,Classical ML
+palmar_pallor,Palmar Pallor,logistic_regression,True,True,False,VERIFIED,Classical ML
+palmar_pallor,Palmar Pallor,knn,True,True,False,VERIFIED,Classical ML
+palmar_pallor,Palmar Pallor,decision_tree,True,True,False,VERIFIED,Classical ML
+nail_beds,Nail Beds,resnet18,False,False,True,UNSUPPORTED,Deep Learning trained on Eye Conjunctiva only; cleanly rejected for non-Eye modalities
+nail_beds,Nail Beds,custom_cnn,False,False,True,UNSUPPORTED,Deep Learning trained on Eye Conjunctiva only; cleanly rejected for non-Eye modalities
+nail_beds,Nail Beds,svm,True,True,False,VERIFIED,Classical ML
+nail_beds,Nail Beds,random_forest,True,True,False,VERIFIED,Classical ML
+nail_beds,Nail Beds,logistic_regression,True,True,False,VERIFIED,Classical ML
+nail_beds,Nail Beds,knn,True,True,False,VERIFIED,Classical ML
+nail_beds,Nail Beds,decision_tree,True,True,False,VERIFIED,Classical ML

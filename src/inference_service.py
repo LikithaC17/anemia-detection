@@ -20,7 +20,7 @@ import pandas as pd
 import joblib
 import torch
 import torch.nn as nn
-from PIL import Image
+from PIL import Image, ImageOps
 
 import matplotlib
 matplotlib.use('Agg')
@@ -109,6 +109,7 @@ def load_model(modality: str, model_id: str):
 
 def extract_image_features(image_path: Path) -> Tuple[np.ndarray, list]:
     with Image.open(image_path) as pil_img:
+        pil_img = ImageOps.exif_transpose(pil_img)
         img_rgb = np.array(pil_img.convert("RGB"), dtype=np.uint8)
 
     color_feats, color_names = extract_color_features(img_rgb)
@@ -116,23 +117,62 @@ def extract_image_features(image_path: Path) -> Tuple[np.ndarray, list]:
 
     all_feats = np.concatenate([color_feats, texture_feats])
     all_names = color_names + texture_names
+
+    expected_names = get_feature_names()
+    if all_names != expected_names:
+        feat_map = dict(zip(all_names, all_feats))
+        all_feats = np.array([feat_map[name] for name in expected_names], dtype=np.float64)
+        all_names = list(expected_names)
+
     return all_feats, all_names
 
 
 def predict_classical_ml(model, features_vec: np.ndarray, model_id: str) -> Dict[str, Any]:
     X = features_vec.reshape(1, -1)
     pred_class_idx = int(model.predict(X)[0])
-    
-    # Calculate probability
+
+    # Calculate probability safely using explicit class index mapping (0=Non_Anemia, 1=Anemia)
     prob_anemia = None
     prob_non_anemia = None
     confidence = None
-    
+    probability_mismatch = False
+    decision_score = None
+    leaf_id = None
+    confidence_note = None
+
     if hasattr(model, "predict_proba"):
         probs = model.predict_proba(X)[0]
-        prob_non_anemia = float(probs[0])
-        prob_anemia = float(probs[1])
+        classes = list(getattr(model, "classes_", [0, 1]))
+        idx_non = classes.index(0) if 0 in classes else 0
+        idx_anemia = classes.index(1) if 1 in classes else 1
+        prob_non_anemia = float(probs[idx_non])
+        prob_anemia = float(probs[idx_anemia])
         confidence = prob_anemia if pred_class_idx == 1 else prob_non_anemia
+        probability_mismatch = bool((pred_class_idx == 1 and prob_anemia < 0.5) or (pred_class_idx == 0 and prob_anemia >= 0.5))
+
+    if hasattr(model, "decision_function"):
+        try:
+            decision_score = round(float(np.ravel(model.decision_function(X))[0]), 4)
+        except Exception:
+            decision_score = None
+
+    estimator = list(model.named_steps.values())[-1] if hasattr(model, "named_steps") else model
+    if model_id == "decision_tree" and hasattr(estimator, "apply"):
+        try:
+            leaf_id = int(estimator.apply(X)[0])
+            n_leaves = int(estimator.get_n_leaves()) if hasattr(estimator, "get_n_leaves") else None
+            leaf_desc = f"Leaf #{leaf_id}" + (f" of {n_leaves}" if n_leaves else "")
+            confidence_note = (
+                f"Decision Tree assigns piecewise-constant empirical training leaf proportions ({leaf_desc}); "
+                "different images routed to the same leaf yield identical probabilities."
+            )
+        except Exception:
+            leaf_id = None
+    elif probability_mismatch:
+        confidence_note = (
+            "Balanced SVM hyperplane (decision_function) determines class prediction, whereas predict_proba uses "
+            "unweighted Platt scaling — so P(Anemia) may be below 0.50 on ANEMIC predictions."
+        )
 
     pred_label = "Anemia" if pred_class_idx == 1 else "Non_Anemia"
 
@@ -141,12 +181,17 @@ def predict_classical_ml(model, features_vec: np.ndarray, model_id: str) -> Dict
         "class_index": pred_class_idx,
         "prob_anemia": round(prob_anemia, 4) if prob_anemia is not None else None,
         "prob_non_anemia": round(prob_non_anemia, 4) if prob_non_anemia is not None else None,
-        "confidence": round(confidence * 100, 2) if confidence is not None else None
+        "confidence": round(confidence * 100, 2) if confidence is not None else None,
+        "probability_mismatch": probability_mismatch,
+        "decision_score": decision_score,
+        "leaf_id": leaf_id,
+        "confidence_note": confidence_note,
     }
 
 
 def predict_deep_learning(model, image_path: Path, model_id: str) -> Dict[str, Any]:
     with Image.open(image_path) as pil_img:
+        pil_img = ImageOps.exif_transpose(pil_img)
         img_rgb = pil_img.convert("RGB").resize((224, 224), Image.Resampling.BILINEAR)
 
     transforms_pipeline = get_val_transforms()
@@ -182,6 +227,7 @@ def explain_deep_learning(model, model_id: str, image_path: Path, output_subdir:
 
     transforms_pipeline = get_val_transforms()
     with Image.open(image_path) as pil_img:
+        pil_img = ImageOps.exif_transpose(pil_img)
         img_rgb = pil_img.convert("RGB").resize((224, 224), Image.Resampling.BILINEAR)
 
     input_tensor = transforms_pipeline(img_rgb).unsqueeze(0).to(device)
@@ -249,11 +295,12 @@ def explain_classical_ml(model, model_id: str, features_vec: np.ndarray, output_
     waterfall_rel_path = None
 
     try:
+        estimator = list(model.named_steps.values())[-1] if hasattr(model, "named_steps") else model
+        scaler = model.named_steps.get("scaler") if hasattr(model, "named_steps") else None
+
         if model_id in ["random_forest", "decision_tree"]:
-            tree_model = model.named_steps["classifier"] if hasattr(model, "named_steps") else model
-            scaler = model.named_steps["scaler"] if hasattr(model, "named_steps") else None
             X_scaled = scaler.transform(X_single) if scaler else X_single
-            explainer = shap.TreeExplainer(tree_model)
+            explainer = shap.TreeExplainer(estimator)
             sv = explainer.shap_values(X_scaled)
             if isinstance(sv, list):
                 shap_vals = sv[1][0] if len(sv) > 1 else sv[0][0]
@@ -266,12 +313,10 @@ def explain_classical_ml(model, model_id: str, features_vec: np.ndarray, output_
                 base_val = explainer.expected_value
 
         elif model_id == "logistic_regression":
-            lr_model = model.named_steps["classifier"] if hasattr(model, "named_steps") else model
-            scaler = model.named_steps["scaler"] if hasattr(model, "named_steps") else None
             X_scaled = scaler.transform(X_single) if scaler else X_single
             X_bg = get_shap_background()
             X_bg_scaled = scaler.transform(X_bg) if scaler else X_bg
-            explainer = shap.LinearExplainer(lr_model, X_bg_scaled)
+            explainer = shap.LinearExplainer(estimator, X_bg_scaled)
             sv = explainer.shap_values(X_scaled)
             shap_vals = sv[0]
             base_val = explainer.expected_value

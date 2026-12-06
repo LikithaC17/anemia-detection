@@ -1,0 +1,18 @@
+model_id,modality,train_mapping,classes_attr,flask_mapping,consistent
+logistic_regression,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+custom_cnn,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1] softmax","0=NON-ANEMIC, 1=ANEMIC",True
+svm,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+resnet18,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1] softmax","0=NON-ANEMIC, 1=ANEMIC",True
+decision_tree,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+random_forest,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+knn,eye_conjunctiva,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+logistic_regression,palmar_pallor,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+svm,palmar_pallor,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+decision_tree,palmar_pallor,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+random_forest,palmar_pallor,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+knn,palmar_pallor,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+logistic_regression,nail_beds,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+svm,nail_beds,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+decision_tree,nail_beds,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+random_forest,nail_beds,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True
+knn,nail_beds,"0=Non_Anemia, 1=Anemia","[0, 1]","0=NON-ANEMIC, 1=ANEMIC",True

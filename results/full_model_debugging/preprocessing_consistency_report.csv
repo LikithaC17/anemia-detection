@@ -1,0 +1,18 @@
+model_id,modality,training_spec,flask_spec,scaler,parity_ok
+logistic_regression,eye_conjunctiva,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+custom_cnn,eye_conjunctiva,RGB + BILINEAR(224x224) + ImageNet norm,exif_transpose + RGB + BILINEAR(224x224) + ImageNet norm,ImageNet mean/std,True
+svm,eye_conjunctiva,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+resnet18,eye_conjunctiva,RGB + BILINEAR(224x224) + ImageNet norm,exif_transpose + RGB + BILINEAR(224x224) + ImageNet norm,ImageNet mean/std,True
+decision_tree,eye_conjunctiva,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+random_forest,eye_conjunctiva,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+knn,eye_conjunctiva,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+logistic_regression,palmar_pallor,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+svm,palmar_pallor,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+decision_tree,palmar_pallor,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+random_forest,palmar_pallor,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+knn,palmar_pallor,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+logistic_regression,nail_beds,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+svm,nail_beds,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True
+decision_tree,nail_beds,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+random_forest,nail_beds,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),None,True
+knn,nail_beds,151 uint8 RGB color+texture features,PIL exif_transpose + RGB + feature_names.json alignment (151),StandardScaler in Pipeline,True

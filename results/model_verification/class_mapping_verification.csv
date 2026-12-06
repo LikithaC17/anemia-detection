@@ -1,0 +1,18 @@
+model_id,modality,training_encoding,model_classes_attr,eval_pos_label_or_prob_idx,flask_prob_anemia_idx,flask_display_mapping,consistent,status
+resnet18,eye_conjunctiva,"Non_Anemia=0, Anemia=1 (dataset.py line 55)","[0, 1] (2 output logits via Softmax)",1,1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+custom_cnn,eye_conjunctiva,"Non_Anemia=0, Anemia=1 (dataset.py line 55)","[0, 1] (2 output logits via Softmax)",1,1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+svm,eye_conjunctiva,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+random_forest,eye_conjunctiva,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+logistic_regression,eye_conjunctiva,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+knn,eye_conjunctiva,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+decision_tree,eye_conjunctiva,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+svm,palmar_pallor,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+random_forest,palmar_pallor,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+logistic_regression,palmar_pallor,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+knn,palmar_pallor,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+decision_tree,palmar_pallor,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+svm,nail_beds,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+random_forest,nail_beds,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+logistic_regression,nail_beds,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+knn,nail_beds,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED
+decision_tree,nail_beds,"target_binary: Non_Anemia=0, Anemia=1","[0, 1]",1,classes_.index(1) == 1,"0->NON-ANEMIC, 1->ANEMIC",True,VERIFIED

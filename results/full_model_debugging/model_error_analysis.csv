@@ -1,0 +1,18 @@
+modality,model_id,TP,FN,TN,FP,test_sens,test_spec,test_auc,platt_disagree,status
+Eye Conjunctiva,logistic_regression,43,17,206,118,0.7167,0.6358,0.738,0,FIXED AND VERIFIED
+Eye Conjunctiva,custom_cnn,46,14,167,157,0.7667,0.5154,0.682,0,VERIFIED
+Eye Conjunctiva,svm,37,23,226,98,0.6167,0.6975,0.7334,119,FIXED AND VERIFIED
+Eye Conjunctiva,resnet18,24,36,272,52,0.4,0.8395,0.6677,0,PARTIALLY WORKING
+Eye Conjunctiva,decision_tree,40,20,144,180,0.6667,0.4444,0.6202,0,PARTIALLY WORKING
+Eye Conjunctiva,random_forest,4,56,324,0,0.0667,1.0,0.7714,0,FAILED
+Eye Conjunctiva,knn,3,57,321,3,0.05,0.9907,0.6845,0,FAILED
+Palmar Pallor,logistic_regression,47,19,304,123,0.7121,0.7119,0.7694,0,VERIFIED
+Palmar Pallor,svm,44,22,321,106,0.6667,0.7518,0.775,145,FIXED AND VERIFIED
+Palmar Pallor,decision_tree,34,32,271,156,0.5152,0.6347,0.6101,0,PARTIALLY WORKING
+Palmar Pallor,random_forest,3,63,420,7,0.0455,0.9836,0.7888,0,FAILED
+Palmar Pallor,knn,4,62,421,6,0.0606,0.9859,0.7649,0,FAILED
+Nail Beds,logistic_regression,3,5,174,58,0.375,0.75,0.4828,0,PARTIALLY WORKING
+Nail Beds,svm,0,8,230,2,0.0,0.9914,0.2452,2,FAILED
+Nail Beds,decision_tree,2,6,155,77,0.25,0.6681,0.4604,0,PARTIALLY WORKING
+Nail Beds,random_forest,0,8,232,0,0.0,1.0,0.4399,0,FAILED
+Nail Beds,knn,0,8,232,0,0.0,1.0,0.32,0,FAILED

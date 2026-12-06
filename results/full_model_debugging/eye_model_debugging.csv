@@ -1,0 +1,8 @@
+model_id,model_name,model_type,train_bal_acc,val_bal_acc,test_bal_acc,test_sensitivity,test_specificity,test_roc_auc,test_brier,test_ece,platt_predict_proba_disagree,TP,FN,TN,FP,status
+logistic_regression,Logistic Regression,Classical ML,0.7305,0.7101,0.6762,0.7167,0.6358,0.738,0.2099,0.2839,0,43,17,206,118,FIXED AND VERIFIED
+custom_cnn,Custom CNN,Deep Learning,N/A,0.6773,0.641,0.7667,0.5154,0.682,0.2395,0.3327,0,46,14,167,157,VERIFIED
+svm,Support Vector Machine (RBF),Classical ML,0.8725,0.6951,0.6571,0.6167,0.6975,0.7334,0.1174,0.0218,119,37,23,226,98,FIXED AND VERIFIED
+resnet18,Pretrained ResNet-18,Deep Learning,N/A,0.6404,0.6198,0.4,0.8395,0.6677,0.16,0.137,0,24,36,272,52,PARTIALLY WORKING
+decision_tree,Decision Tree,Classical ML,0.7387,0.6155,0.5556,0.6667,0.4444,0.6202,0.2582,0.3257,0,40,20,144,180,PARTIALLY WORKING
+random_forest,Random Forest,Classical ML,1.0,0.5373,0.5333,0.0667,1.0,0.7714,0.1142,0.0453,0,4,56,324,0,FAILED
+knn,K-Nearest Neighbors,Classical ML,1.0,0.5087,0.5204,0.05,0.9907,0.6845,0.1274,0.046,0,3,57,321,3,FAILED

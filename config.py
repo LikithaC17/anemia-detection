@@ -15,6 +15,7 @@ class Config:
     
     UPLOAD_FOLDER = BASE_DIR / "uploads"
     GENERATED_FOLDER = BASE_DIR / "static" / "generated"
+    HISTORY_DB_PATH = BASE_DIR / "instance" / "prediction_history.db"
     
     MODELS_DIR = BASE_DIR / "models"
     CLASSICAL_ML_DIR = MODELS_DIR / "classical_ml"
@@ -28,38 +29,38 @@ class Config:
     PHASE6_RESULTS = RESULTS_DIR / "phase6"
     PHASE7_RESULTS = RESULTS_DIR / "phase7"
     
-    # Supported modalities and their models based on verified Phases 1-6
+    # Supported modalities and their models based on verified Phases 1-6 (reliable defaults listed first)
     SUPPORTED_MODALITIES = {
         "eye_conjunctiva": {
             "display_name": "Eye Conjunctiva",
             "models": {
-                "resnet18": {"name": "Pretrained ResNet-18", "type": "Deep Learning", "supports_cam": True},
+                "logistic_regression": {"name": "Logistic Regression", "type": "Classical ML", "supports_shap": True},
                 "custom_cnn": {"name": "Custom CNN", "type": "Deep Learning", "supports_cam": True},
                 "svm": {"name": "Support Vector Machine (RBF)", "type": "Classical ML", "supports_shap": True},
+                "resnet18": {"name": "Pretrained ResNet-18", "type": "Deep Learning", "supports_cam": True},
+                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": True},
                 "random_forest": {"name": "Random Forest", "type": "Classical ML", "supports_shap": True},
-                "logistic_regression": {"name": "Logistic Regression", "type": "Classical ML", "supports_shap": True},
-                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": True},
-                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": True}
+                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": True}
             }
         },
         "palmar_pallor": {
             "display_name": "Palmar Pallor",
             "models": {
-                "svm": {"name": "Support Vector Machine (RBF)", "type": "Classical ML", "supports_shap": False},
-                "random_forest": {"name": "Random Forest", "type": "Classical ML", "supports_shap": False},
                 "logistic_regression": {"name": "Logistic Regression", "type": "Classical ML", "supports_shap": False},
-                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": False},
-                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": False}
+                "svm": {"name": "Support Vector Machine (RBF)", "type": "Classical ML", "supports_shap": False},
+                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": False},
+                "random_forest": {"name": "Random Forest", "type": "Classical ML", "supports_shap": False},
+                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": False}
             }
         },
         "nail_beds": {
             "display_name": "Nail Beds",
             "models": {
+                "logistic_regression": {"name": "Logistic Regression", "type": "Classical ML", "supports_shap": False},
+                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": False},
                 "svm": {"name": "Support Vector Machine (RBF)", "type": "Classical ML", "supports_shap": False},
                 "random_forest": {"name": "Random Forest", "type": "Classical ML", "supports_shap": False},
-                "logistic_regression": {"name": "Logistic Regression", "type": "Classical ML", "supports_shap": False},
-                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": False},
-                "decision_tree": {"name": "Decision Tree", "type": "Classical ML", "supports_shap": False}
+                "knn": {"name": "K-Nearest Neighbors", "type": "Classical ML", "supports_shap": False}
             }
         }
     }

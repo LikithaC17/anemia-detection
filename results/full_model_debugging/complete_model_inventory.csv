@@ -1,0 +1,18 @@
+model_id,modality,model_type,artifact,pipeline_steps,classes,input_dim,status
+logistic_regression,eye_conjunctiva,Classical ML,models/classical_ml/logistic_regression_eye_conjunctiva.joblib,"['scaler', 'lr']","[0, 1]",151,FIXED AND VERIFIED
+custom_cnn,eye_conjunctiva,Deep Learning,models/deep_learning/cnn/best_custom_cnn_eye.pth,PyTorch Module,"[0, 1]",3x224x224,VERIFIED
+svm,eye_conjunctiva,Classical ML,models/classical_ml/svm_eye_conjunctiva.joblib,"['scaler', 'svm']","[0, 1]",151,FIXED AND VERIFIED
+resnet18,eye_conjunctiva,Deep Learning,models/deep_learning/resnet18/best_resnet18_eye.pth,PyTorch Module,"[0, 1]",3x224x224,PARTIALLY WORKING
+decision_tree,eye_conjunctiva,Classical ML,models/classical_ml/decision_tree_eye_conjunctiva.joblib,['estimator_only'],"[0, 1]",151,PARTIALLY WORKING
+random_forest,eye_conjunctiva,Classical ML,models/classical_ml/random_forest_eye_conjunctiva.joblib,['estimator_only'],"[0, 1]",151,FAILED
+knn,eye_conjunctiva,Classical ML,models/classical_ml/knn_eye_conjunctiva.joblib,"['scaler', 'knn']","[0, 1]",151,FAILED
+logistic_regression,palmar_pallor,Classical ML,models/classical_ml/logistic_regression_palmar_pallor.joblib,"['scaler', 'lr']","[0, 1]",151,VERIFIED
+svm,palmar_pallor,Classical ML,models/classical_ml/svm_palmar_pallor.joblib,"['scaler', 'svm']","[0, 1]",151,FIXED AND VERIFIED
+decision_tree,palmar_pallor,Classical ML,models/classical_ml/decision_tree_palmar_pallor.joblib,['estimator_only'],"[0, 1]",151,PARTIALLY WORKING
+random_forest,palmar_pallor,Classical ML,models/classical_ml/random_forest_palmar_pallor.joblib,['estimator_only'],"[0, 1]",151,FAILED
+knn,palmar_pallor,Classical ML,models/classical_ml/knn_palmar_pallor.joblib,"['scaler', 'knn']","[0, 1]",151,FAILED
+logistic_regression,nail_beds,Classical ML,models/classical_ml/logistic_regression_nail_beds.joblib,"['scaler', 'lr']","[0, 1]",151,PARTIALLY WORKING
+svm,nail_beds,Classical ML,models/classical_ml/svm_nail_beds.joblib,"['scaler', 'svm']","[0, 1]",151,FAILED
+decision_tree,nail_beds,Classical ML,models/classical_ml/decision_tree_nail_beds.joblib,['estimator_only'],"[0, 1]",151,PARTIALLY WORKING
+random_forest,nail_beds,Classical ML,models/classical_ml/random_forest_nail_beds.joblib,['estimator_only'],"[0, 1]",151,FAILED
+knn,nail_beds,Classical ML,models/classical_ml/knn_nail_beds.joblib,"['scaler', 'knn']","[0, 1]",151,FAILED
